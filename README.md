@@ -19,9 +19,9 @@ paquet pour leurs méthodes neuronales, derrière leur appel habituel
 (`denoise(image, "drunet", …)`, `deconvolve(image, psf, "usrnet", …)`).
 PyTorch, deepinv et la gestion des poids sont ici, et seulement ici.
 
-Voir **[REFERENCE_TECHNIQUE.md](REFERENCE_TECHNIQUE.md)** pour l'organisation
+Voir **[référence technique](docs/technique/reference.md)** pour l'organisation
 et les choix, **[THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)** pour
-l'audit des licences (code et poids) et **[BIBLIOGRAPHY.md](BIBLIOGRAPHY.md)**
+l'audit des licences (code et poids) et **[bibliographie](docs/technique/bibliographie.md)**
 pour les publications de référence.
 
 ## Sommaire

@@ -15,7 +15,7 @@ l'échelle depuis les unités du capteur, l'estimation de σ et la
 stabilisation de variance relèvent d'eoqual-denoising
 (``denoise(image, "drunet", sigma=…)``, ``vst_denoise``).
 
-Références (complètes dans ``BIBLIOGRAPHY.md``) :
+Références (complètes dans ``docs/technique/bibliographie.md``) :
 
 - DRUNet — Zhang et al. (2022), IEEE TPAMI 44(10) ;
 - GS-DRUNet — Hurault, Leclaire & Papadakis (2022), ICLR ;

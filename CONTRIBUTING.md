@@ -28,3 +28,11 @@ Règles :
 `pytest` ; les tests qui téléchargent des poids portent le marqueur
 `weights`. Vérifier qu'un réseau déplacé depuis un module par tâche donne
 des sorties identiques avant et après.
+
+## Documentation technique
+
+Les documents de `docs/technique/` décrivent l'état présent, sans dates ni
+numéros de version : ce qui change d'une version à l'autre va dans
+`CHANGELOG.md`, et une variante de méthode écartée se décrit au présent,
+dans la section « Variantes écartées » (ou « Choix de conception ») du
+document. Construction locale du site : `make html` dans `docs/`.
