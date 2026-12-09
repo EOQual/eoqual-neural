@@ -124,19 +124,19 @@ def _splits(a, sf):
     return torch.cat(torch.chunk(b, sf, dim=3), dim=-1)
 
 
-def data_step(x, FB, FBC, F2B, FBFy, alpha, sf):
+def data_step(x, FB, FBC, F2_B, FB_Fy, alpha, sf):
     """
     Module de données : ``argmin_z ‖y − (k ∗ z)↓s‖² + α‖z − x‖²`` en Fourier
     (Zhao et al. 2016, formule fermée). Pour ``s = 1`` :
     ``Z = (H* Y + α X) / (|H|² + α)``.
     """
-    FR = FBFy + torch.fft.fft2(alpha * x)
+    FR = FB_Fy + torch.fft.fft2(alpha * x)
     x1 = FB * FR
     FBR = torch.mean(_splits(x1, sf), dim=-1)
-    invW = torch.mean(_splits(F2B, sf), dim=-1)
-    invWBR = FBR / (invW + alpha)
-    FCBinvWBR = FBC * invWBR.repeat(1, 1, sf, sf)
-    FX = (FR - FCBinvWBR) / alpha
+    inv_W = torch.mean(_splits(F2_B, sf), dim=-1)
+    inv_WBR = FBR / (inv_W + alpha)
+    FCB_inv_WBR = FBC * inv_WBR.repeat(1, 1, sf, sf)
+    FX = (FR - FCB_inv_WBR) / alpha
     return torch.fft.ifft2(FX).real
 
 
@@ -158,14 +158,14 @@ class USRNet(nn.Module):
         H, W = y.shape[-2:]
         FB = p2o(k, (H * sf, W * sf))
         FBC = torch.conj(FB)
-        F2B = (FB.real**2 + FB.imag**2).to(FB.dtype)
-        STy = torch.zeros(y.shape[0], y.shape[1], H * sf, W * sf, dtype=y.dtype, device=y.device)
-        STy[..., ::sf, ::sf] = y
-        FBFy = FBC * torch.fft.fft2(STy)
+        F2_B = (FB.real**2 + FB.imag**2).to(FB.dtype)
+        ST_y = torch.zeros(y.shape[0], y.shape[1], H * sf, W * sf, dtype=y.dtype, device=y.device)
+        ST_y[..., ::sf, ::sf] = y
+        FB_Fy = FBC * torch.fft.fft2(ST_y)
         x = nn.functional.interpolate(y, scale_factor=sf, mode="nearest") if sf > 1 else y
         ab = self.h(torch.cat((sigma, torch.full_like(sigma, float(sf))), dim=1))
         for i in range(self.n):
-            x = data_step(x, FB, FBC, F2B, FBFy, ab[:, i : i + 1], sf)
+            x = data_step(x, FB, FBC, F2_B, FB_Fy, ab[:, i : i + 1], sf)
             beta = ab[:, i + self.n : i + self.n + 1].expand(-1, -1, x.shape[2], x.shape[3])
             x = self.p(torch.cat((x, beta), dim=1))
         return x
@@ -271,13 +271,13 @@ def usrnet_restore(y_unit: np.ndarray, psf: np.ndarray, sigma: float, weights="u
         y_t = f32(y_unit)[None, None].repeat(1, 3, 1, 1)
         FB = p2o(f32(psf)[None, None], y_unit.shape)
         FBC = torch.conj(FB)
-        F2B = (FB.real**2 + FB.imag**2).to(FB.dtype)
-        FBFy = FBC * torch.fft.fft2(y_t)
+        F2_B = (FB.real**2 + FB.imag**2).to(FB.dtype)
+        FB_Fy = FBC * torch.fft.fft2(y_t)
         sig_t = torch.full((1, 1, 1, 1), float(sigma), dtype=torch.float32, device=dev)
         ab = model.h(torch.cat((sig_t, torch.ones_like(sig_t)), dim=1))
         x = y_t
         for i in range(model.n):
-            x = data_step(x, FB, FBC, F2B, FBFy, ab[:, i : i + 1], 1)
+            x = data_step(x, FB, FBC, F2_B, FB_Fy, ab[:, i : i + 1], 1)
             beta = ab[:, i + model.n : i + model.n + 1].expand(-1, -1, x.shape[2], x.shape[3])
             x = model.p(torch.cat((x, beta), dim=1))
             if callback is not None:
