@@ -4,6 +4,8 @@
 
 # eoqual-neural
 
+📖 **Documentation en ligne : <https://eoqual.github.io/eoqual-neural/>** — documents techniques, notes de version et référence de l'API.
+
 Les réseaux de neurones de restauration d'images d'EOQual, rangés par
 **rôle** plutôt que par tâche. Un réseau n'est presque jamais spécialisé
 par sa conception : c'est son apprentissage qui le spécialise, et le bruit
